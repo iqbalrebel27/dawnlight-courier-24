@@ -18,6 +18,19 @@ const check = (name, ok, detail = '') => {
   if (!ok) failures++;
 };
 
+// JPEG dimensions from the SOF0/SOF1/SOF2 marker (no image library needed).
+function jpegSize(buf) {
+  for (let i = 2; i + 9 < buf.length;) {
+    if (buf[i] !== 0xff) break;
+    const marker = buf[i + 1];
+    if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return { width: 0, height: 0 };
+}
+
 // 1. Honest counts, straight from the data tables.
 check('8 villages', world.counts.villages === 8, `${world.counts.villages}`);
 check('24 sorties (8x3)', world.counts.sorties === 24, `${world.counts.sorties}`);
@@ -125,7 +138,11 @@ try {
   const names = ['1-cover.jpg', '2-cockpit.jpg', '3-landing.jpg', '4-board.jpg'];
   for (let shot = 1; shot <= 4; shot++) {
     const sp = await browser.newPage();
-    await sp.setViewport({ width: 1280, height: 480, deviceScaleFactor: 1 });
+    // Canvas CSS is min(1280px, 98vw) with aspect 1280/480, so the capture
+    // viewport must exceed 1280/0.98 = 1307px wide for the canvas to render
+    // at its native 1280x480; at a 1280 viewport it shrank to 1254x471,
+    // below the official >=480 short-side screenshot gate.
+    await sp.setViewport({ width: 1320, height: 560, deviceScaleFactor: 1 });
     await sp.goto('file://' + join(here, 'game/index.html') + `?shot=${shot}`, { waitUntil: 'load' });
     await new Promise((r) => setTimeout(r, 700));
     const el = await sp.$('#game');
@@ -133,6 +150,9 @@ try {
     await sp.close();
     const size = statSync(join(here, 'screenshots', names[shot - 1])).size;
     check(`screenshot ${names[shot - 1]} <= 256KiB`, size <= 262144, `${size} bytes`);
+    const dims = jpegSize(readFileSync(join(here, 'screenshots', names[shot - 1])));
+    check(`screenshot ${names[shot - 1]} exactly 1280x480 (gate: short side >=480, long side <=1280)`,
+      dims.width === 1280 && dims.height === 480, `${dims.width}x${dims.height}`);
   }
 } finally {
   await browser.close();
