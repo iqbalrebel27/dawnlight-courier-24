@@ -206,7 +206,7 @@ const DCRender = (() => {
       ctx.lineTo(base.x + w * 0.2, base.y - h * 0.82 - w * 0.18); ctx.stroke();
     }
     if (base.fwd < 1500 && w > 10 && base.x > 110 && base.x < 1170) {
-      labelQueue.push({ x: base.x, y: base.y + 6, size: clamp(w * 0.62, 11, 19), label: v.name.toUpperCase() });
+      labelQueue.push({ x: base.x, y: base.y + 6, size: clamp(w * 0.62, 13, 20), label: v.name.toUpperCase() });
     }
   }
 
@@ -487,13 +487,18 @@ const DCRender = (() => {
       ctx.fillStyle = 'rgba(24,36,32,0.8)'; roundRect(ctx, W / 2 - tw / 2 - 20, H * 0.24, tw + 40, 48, 14); ctx.fill();
       ctx.fillStyle = '#ffd94d'; ctx.fillText(state.message, W / 2, H * 0.24 + 34);
     }
-    // throttle rail, left edge
-    ctx.fillStyle = 'rgba(24,36,32,0.7)'; roundRect(ctx, 14, H * 0.34, 30, H * 0.3, 10); ctx.fill();
+    // throttle rail, inset from the left edge with a big readable label
+    const railX = 22, railW = 38, railY = H * 0.34, railH = H * 0.3;
+    ctx.fillStyle = 'rgba(24,36,32,0.85)';
+    roundRect(ctx, railX - 7, railY - 34, railW + 14, 28, 9); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,240,200,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#ffd94d'; ctx.font = '900 16px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('THR', railX + railW / 2, railY - 14);
+    ctx.fillStyle = 'rgba(24,36,32,0.78)'; roundRect(ctx, railX, railY, railW, railH, 11); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,240,200,0.35)'; ctx.stroke();
     ctx.fillStyle = '#ffb400';
-    const th = H * 0.3 - 12;
-    roundRect(ctx, 20, H * 0.34 + 6 + th * (1 - p.throttle), 18, th * p.throttle, 7); ctx.fill();
-    ctx.fillStyle = '#fff6dd'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('THR', 29, H * 0.34 - 6);
+    const th = railH - 14;
+    roundRect(ctx, railX + 7, railY + 7 + th * (1 - p.throttle), railW - 14, th * p.throttle, 8); ctx.fill();
   }
 
   // Edge arrow + distance toward the active objective.
@@ -583,6 +588,21 @@ const DCRender = (() => {
     ctx.fillText('R fly again · B mission board', W / 2, cy + ch - 24);
   }
 
+  // Final terrain pass: dark pill signs, clamped fully inside the frame.
+  function villageLabels(ctx, W, H) {
+    for (const L of labelQueue.splice(0)) {
+      ctx.font = `800 ${L.size}px system-ui, sans-serif`; ctx.textAlign = 'center';
+      const tw = ctx.measureText(L.label).width;
+      const pw = tw + 20, ph = L.size + 11;
+      const px = clamp(L.x - pw / 2, 10, W - pw - 10);
+      const py = clamp(L.y, 8, H - ph - 8);
+      ctx.fillStyle = 'rgba(22,34,26,0.88)';
+      roundRect(ctx, px, py, pw, ph, 9); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,240,200,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#fff6dd'; ctx.fillText(L.label, px + pw / 2, py + L.size + 2);
+    }
+  }
+
   function draw(ctx, W, H, state, time) {
     const p = state.plane;
     sky(ctx, W, H, state.dawn, p.heading);
@@ -603,13 +623,9 @@ const DCRender = (() => {
       else if (it.kind === 'tree') tree(ctx, proj, it.o);
       else tower(ctx, proj, it.o, state.lit[it.i]);
     }
-    for (const L of labelQueue.splice(0)) { // village name signs, on top
-      ctx.font = `700 ${L.size}px system-ui, sans-serif`; ctx.textAlign = 'center';
-      const tw = ctx.measureText(L.label).width;
-      ctx.fillStyle = 'rgba(30,42,30,0.72)';
-      roundRect(ctx, L.x - tw / 2 - 8, L.y, tw + 16, L.size + 9, 8); ctx.fill();
-      ctx.fillStyle = '#fff6dd'; ctx.fillText(L.label, L.x, L.y + L.size + 1);
-    }
+    // Village name signs are queued here but drawn in the LAST terrain
+    // pass (after rings, clouds and the plane/cockpit), so no tree,
+    // house or windshield frame can ever cover the text.
     // mail beacon pillar
     if (state.objective && state.objective.beacon) {
       const b = state.objective;
@@ -657,7 +673,8 @@ const DCRender = (() => {
       ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 26 * sh.s, 7 * sh.s, 0, 0, 7); ctx.fill();
     }
     if (state.camera === 'cockpit') cockpit(ctx, W, H, p, time, state);
-    else planeChase(ctx, W, H, p, time, state.mode === 'board' ? 0.205 : 0.5);
+    else planeChase(ctx, W, H, p, time, state.mode === 'board' ? 0.25 : 0.5);
+    villageLabels(ctx, W, H); // last terrain pass, above every entity
     hud(ctx, W, H, state, time);
     if (state.mode === 'fly') objectiveArrow(ctx, W, H, proj, state);
     if (state.mode === 'board') board(ctx, W, H, state);
