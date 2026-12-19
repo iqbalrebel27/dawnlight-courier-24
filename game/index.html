@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAWNLIGHT COURIER — thread the sky-rings, every ring wakes a village</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #8ec9ee; height: 100%; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 8px; }
+  canvas { width: min(1280px, 98vw); aspect-ratio: 1280 / 480; border-radius: 14px;
+    box-shadow: 0 14px 44px rgba(30, 60, 90, 0.4); background: #bfe3f7; cursor: crosshair; }
+  #help { color: #173a52; font-size: 14px; font-weight: 600; text-align: center; padding: 0 12px; }
+  #help b { color: #8f2718; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="480"></canvas>
+  <div id="help"><b>DAWNLIGHT COURIER</b> · mouse or <b>A/D</b> + arrows steer · <b>W/S</b> throttle ·
+    <b>Space</b> drop mail · <b>C</b> camera · <b>1–3</b> mission · <b>B</b> board · <b>P</b> pause · <b>M</b> mute · <b>R</b> restart</div>
+</div>
+<script src="src/world.js"></script>
+<script src="src/flight.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
