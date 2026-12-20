@@ -321,10 +321,11 @@
       state.activeRing = state.rings.length;
       state.score = 1180; state.combo = 4; state.dawn = 0.9;
       state.lit = [true, true, true, true, false, false, false, false];
-      // Turning onto final: the strip runs big and diagonal across
-      // the right of frame (never hidden behind the plane), approach
-      // lights + glide dots leading in, Emberford lit off the left.
-      Object.assign(state.plane, { x: 1700, y: 120, alt: 50, heading: 0.38,
+      // Low and close, turning onto final: the strip runs big and
+      // diagonal down the right of frame, clear of the wing (near
+      // threshold ~118px wide at the right edge, far end above the
+      // wing), Emberford lit off the left, hangar beside the strip.
+      Object.assign(state.plane, { x: 1740, y: 165, alt: 34, heading: 0.22,
         speed: 29, throttle: 0.34, bank: 0.10, pitch: -0.07, fuel: 46, damage: 8 });
       state.timer = 96; state.timerText = '1:36';
       say('Glide slope good — flare gently', now, 99);

@@ -1098,8 +1098,8 @@ const DCRender = (() => {
 
   // -------------------------------------------------------------- HUD
   // Slim warm-translucent panels: the valley stays the star.
-  function panel(ctx, x, y, w, h, r = 12) {
-    ctx.fillStyle = 'rgba(26,42,38,0.66)';
+  function panel(ctx, x, y, w, h, r = 12, alpha = 0.66) {
+    ctx.fillStyle = `rgba(26,42,38,${alpha})`;
     roundRect(ctx, x, y, w, h, r); ctx.fill();
     ctx.strokeStyle = 'rgba(255,240,200,0.38)'; ctx.lineWidth = 1.4; ctx.stroke();
   }
@@ -1244,12 +1244,14 @@ const DCRender = (() => {
       panel(ctx, W / 2 - tw / 2 - 20, H * 0.225, tw + 40, 44, 13);
       ctx.fillStyle = '#ffd94d'; ctx.fillText(state.message, W / 2, H * 0.225 + 31);
     }
-    // throttle rail, slim, inset from the left edge
-    const railX = 16, railW = 30, railY = H * 0.36, railH = H * 0.27;
-    panel(ctx, railX - 5, railY - 30, railW + 10, 24, 8);
+    // Throttle rail, inset from the left edge. HUD is drawn last, and
+    // these two panels are near-opaque so a foreground tower/house at
+    // the frame edge can never bleed through and swallow the THR bar.
+    const railX = 20, railW = 30, railY = H * 0.36, railH = H * 0.27;
+    panel(ctx, railX - 5, railY - 30, railW + 10, 24, 8, 0.94);
     ctx.fillStyle = '#ffd94d'; ctx.font = '900 13.5px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('THR', railX + railW / 2, railY - 13);
-    panel(ctx, railX, railY, railW, railH, 10);
+    panel(ctx, railX, railY, railW, railH, 10, 0.94);
     const th = railH - 12;
     const tg = ctx.createLinearGradient(0, railY + railH, 0, railY);
     tg.addColorStop(0, '#ff8a3c'); tg.addColorStop(1, '#ffd94d');
@@ -1275,7 +1277,10 @@ const DCRender = (() => {
     const onScreen = c && c.x > 90 && c.x < W - 90 && c.y > 96 && c.y < H - 96;
     if (onScreen) {
       const below = c.y + (target.r ? target.r * c.s : 26) + 12;
-      pill(ctx, clamp(c.x, 110, W - 110), clamp(below, 76, H - 74),
+      // The runway pill steps right of the strip centre so it never
+      // sits on the chase plane's wing on final approach.
+      const pillX = c.x + (target.label === 'RUNWAY' ? 92 : 0);
+      pill(ctx, clamp(pillX, 110, W - 110), clamp(below, 76, H - 74),
         [{ text: `${target.label} ${dist} m`, bold: true, size: 15, color: '#ffd94d' }], 'center');
       return;
     }
@@ -1363,8 +1368,18 @@ const DCRender = (() => {
       ctx.fillStyle = '#c94f38';
       poly(ctx, [{ x: mx(v.x) - 7, y: my(v.y) - 2 }, { x: mx(v.x), y: my(v.y) - 10 },
                  { x: mx(v.x) + 7, y: my(v.y) - 2 }]); ctx.fill();
-      ctx.fillStyle = '#5b4a33'; ctx.font = '700 10.5px system-ui, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(v.name, mx(v.x) + 9, my(v.y) + 4);
+      // Labels alternate sides of the glyph (west-bank villages label
+      // left, east-bank right) so neighbouring names never stack, and
+      // each sits on a cream backing so the river/fields can't strike
+      // through the text.
+      const west = ['Emberford', 'Millow', 'Larkspur', 'Quillhaven'].includes(v.name);
+      ctx.font = '800 11px system-ui, sans-serif';
+      const tw = ctx.measureText(v.name).width;
+      const tx = west ? mx(v.x) - 11 - tw : mx(v.x) + 11;
+      ctx.fillStyle = 'rgba(253,243,216,0.88)';
+      roundRect(ctx, tx - 3, my(v.y) - 8, tw + 6, 15, 4); ctx.fill();
+      ctx.fillStyle = '#5b4a33'; ctx.textAlign = 'left';
+      ctx.fillText(v.name, tx, my(v.y) + 4);
     });
     ctx.restore();
     ctx.fillStyle = '#7a5f38'; ctx.font = '900 12px system-ui, sans-serif';
