@@ -144,16 +144,15 @@
     state.plane.throttle = clamp(state.plane.throttle - Math.sign(e.deltaY) * 0.06, 0, 1);
   }, { passive: false });
 
-  // Clicking a part on the mission board fits its next tier.
+  // Clicking a part card on the full-screen mission board fits its
+  // next tier. Card geometry matches render.js board(): six cards at
+  // x=28+i*206, y=372, 198x76.
   function boardClick(e) {
     const r = canvas.getBoundingClientRect();
     const mx = (e.clientX - r.left) / r.width * W, my = (e.clientY - r.top) / r.height * H;
-    const bw = W * 0.56, bx = W - bw - 18, by = 16;
-    const gx = bx + 24, gy = by + 96, colW = (bw - 48) / 3;
-    const uy = gy + 22 + 8 * 23 + 12;
     DCWorld.PARTS.forEach((part, i) => {
-      const x = gx + (i % 3) * colW, y = uy + 10 + Math.floor(i / 3) * 40;
-      if (mx >= x && mx <= x + colW - 10 && my >= y && my <= y + 35) {
+      const x = 28 + i * 206, y = 372;
+      if (mx >= x && mx <= x + 198 && my >= y && my <= y + 76) {
         const tier = save.tiers[part.id] || 0;
         const cost = 120 * (tier + 1);
         if (tier < 3 && save.stamps >= cost) {
@@ -300,8 +299,8 @@
       state.rings[0].lit = state.rings[1].lit = true;
       state.activeRing = 2; state.score = 740; state.combo = 3; state.comboTimer = 8;
       state.dawn = 0.72; state.lit = [true, true, true, false, false, false, false, false];
-      Object.assign(state.plane, { x: ring.x - 6, y: ring.y - 118, alt: ring.alt + 4,
-        heading: 0.06, speed: 44, throttle: 0.78, bank: -0.34, pitch: 0.05, fuel: 82, damage: 6 });
+      Object.assign(state.plane, { x: ring.x - 8, y: ring.y - 112, alt: ring.alt + 3,
+        heading: 0.05, speed: 44, throttle: 0.78, bank: -0.36, pitch: 0.04, fuel: 82, damage: 6 });
       state.timer = 47; state.timerText = '0:47';
       say('Ring! +300 · combo ×3', now, 99);
       updateObjective();
@@ -312,8 +311,8 @@
       state.score = 420; state.combo = 2; state.dawn = 0.58;
       state.lit = [true, false, false, false, false, false, false, false];
       state.camera = 'cockpit';
-      Object.assign(state.plane, { x: ring.x - 4, y: ring.y - 210, alt: ring.alt + 6,
-        heading: 0.03, speed: 41, throttle: 0.7, bank: 0.16, pitch: 0.02, fuel: 74, damage: 4 });
+      Object.assign(state.plane, { x: ring.x - 4, y: ring.y - 232, alt: ring.alt + 5,
+        heading: 0.03, speed: 41, throttle: 0.7, bank: 0.14, pitch: 0.02, fuel: 74, damage: 4 });
       state.timer = 63; state.timerText = '1:03'; state.message = '';
       updateObjective();
     } else if (n === 3) { // landing approach: big runway, glide path
@@ -322,8 +321,11 @@
       state.activeRing = state.rings.length;
       state.score = 1180; state.combo = 4; state.dawn = 0.9;
       state.lit = [true, true, true, true, false, false, false, false];
-      Object.assign(state.plane, { x: 1700, y: 150, alt: 90, heading: 0.28,
-        speed: 29, throttle: 0.34, bank: 0.05, pitch: -0.09, fuel: 46, damage: 8 });
+      // Turning onto final: the strip runs big and diagonal across
+      // the right of frame (never hidden behind the plane), approach
+      // lights + glide dots leading in, Emberford lit off the left.
+      Object.assign(state.plane, { x: 1700, y: 120, alt: 50, heading: 0.38,
+        speed: 29, throttle: 0.34, bank: 0.10, pitch: -0.07, fuel: 46, damage: 8 });
       state.timer = 96; state.timerText = '1:36';
       say('Glide slope good — flare gently', now, 99);
       updateObjective();

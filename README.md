@@ -49,9 +49,15 @@ steep or off the strip ends the sortie in the terraces.
 
 The HUD always shows altitude, speed, heading, the active ring with
 distance and an edge arrow when it is behind you, the DAWN meter,
-fuel, hull and a valley minimap. Sound is synthesized WebAudio —
-engine hum, ring chimes, mail whistle, landing thud. No audio files,
-no network: open `game/index.html` in desktop Chrome and fly.
+fuel, hull and a parchment valley chart. The valley itself is layered
+for depth: fogged snow ridges, textured terrace plots with crop rows
+and hedgerows, a ribbon river with poplar avenues, dirt roads between
+the villages, cloud shadows sliding over the fields, and a home strip
+with approach lights, PAPI glide lights and a hangar. Press **B** for
+the full-screen mission board — valley chart, all 24 sorties and the
+18 upgrade cards. Sound is synthesized WebAudio — engine hum, ring
+chimes, mail whistle, landing thud. No audio files, no network: open
+`game/index.html` in desktop Chrome and fly.
 
 ## Structure
 

@@ -133,6 +133,32 @@ try {
     `speed ${before.speed.toFixed(0)}->${after.plane.speed.toFixed(0)} heading ${before.heading.toFixed(2)}->${after.plane.heading.toFixed(2)}`);
   check('browser: C toggles cockpit camera', after.camera === 'cockpit');
   check('browser: counts 8/24/18 live', after.counts.villages === 8 && after.counts.sorties === 24 && after.counts.upgrades === 18);
+  // Mail drop end-to-end: start a Mail Drop sortie, drop with Space;
+  // a parcel must be falling under its parachute (altitude dropping).
+  await page.evaluate(() => window.__dawnlight.startSortie(1, performance.now() / 1000));
+  await page.keyboard.press('Space');
+  await new Promise((r) => setTimeout(r, 500));
+  const mail = await page.evaluate(() => ({
+    parcels: window.__dawnlight.state.parcels.length,
+    dropped: window.__dawnlight.state.mailDropped,
+    parcelAlt: Math.round(window.__dawnlight.state.parcels[0]?.alt ?? -1),
+    planeAlt: Math.round(window.__dawnlight.state.plane.alt),
+  }));
+  check('browser: mail drop releases a falling parcel',
+    mail.parcels === 1 && mail.dropped && mail.parcelAlt < mail.planeAlt, JSON.stringify(mail));
+  // Mission board: B opens the full-screen board; clicking the Engine
+  // card (28,372,198x76 in game coordinates) fits its next tier.
+  await page.evaluate(() => {
+    const d = window.__dawnlight;
+    d.save.stamps = 900; d.state.stamps = 900; d.state.mode = 'board';
+  });
+  const box = await (await page.$('#game')).boundingBox();
+  const tierBefore = await page.evaluate(() => window.__dawnlight.save.tiers.engine || 0);
+  await page.mouse.click(box.x + (28 + 99) / 1280 * box.width, box.y + (372 + 38) / 480 * box.height);
+  await new Promise((r) => setTimeout(r, 250));
+  const tierAfter = await page.evaluate(() => window.__dawnlight.save.tiers.engine || 0);
+  check('browser: board card click fits upgrade tier', tierAfter === tierBefore + 1,
+    `engine tier ${tierBefore}->${tierAfter}`);
   check('browser: zero console errors', errors.length === 0, errors.join(' | '));
 
   const names = ['1-cover.jpg', '2-cockpit.jpg', '3-landing.jpg', '4-board.jpg'];

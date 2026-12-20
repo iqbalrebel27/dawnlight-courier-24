@@ -76,24 +76,44 @@ const DCWorld = (() => {
   }
 
   // Houses, trees and landmarks scattered once, deterministically.
+  // Houses cluster in two rings around each clock tower (a dense core
+  // plus farmsteads), every one with its own size, wall and roof seed
+  // so no two villages — and no two houses — read as copies.
   function buildScenery() {
     const rnd = seeded(424242);
     const houses = [], trees = [];
     VILLAGES.forEach((v, vi) => {
       for (let i = 0; i < v.houses; i++) {
-        const a = rnd() * Math.PI * 2, d = 30 + rnd() * 150;
+        const core = i < v.houses * 0.62;
+        const a = rnd() * Math.PI * 2;
+        const d = core ? 34 + rnd() * 82 : 120 + rnd() * 130;
         houses.push({ x: v.x + Math.cos(a) * d, y: v.y + Math.sin(a) * d * 0.8,
-          w: 16 + rnd() * 14, h: 11 + rnd() * 9, roof: v.hue, village: vi, seed: rnd() });
+          w: (core ? 21 : 25) + rnd() * 15, h: 14 + rnd() * 11,
+          roof: v.hue, village: vi, seed: rnd(), seed2: rnd() });
+      }
+      // a ring of garden trees inside each village
+      for (let i = 0; i < 7; i++) {
+        const a = rnd() * Math.PI * 2, d = 46 + rnd() * 130;
+        trees.push({ x: v.x + Math.cos(a) * d, y: v.y + Math.sin(a) * d * 0.8,
+          s: 0.8 + rnd() * 0.8, seed: rnd() });
       }
     });
-    for (let i = 0; i < 340; i++) {
+    for (let i = 0; i < 560; i++) {
       const x = 250 + rnd() * 3500, y = 250 + rnd() * 3600;
-      if (Math.abs(x - riverX(y)) < 70) continue;
-      if (Math.abs(x - 2000) < 90 && y > 320 && y < 980) continue; // keep runway clear
-      trees.push({ x, y, s: 0.7 + rnd() * 0.9, seed: rnd() });
+      if (Math.abs(x - riverX(y)) < 78) continue;
+      if (Math.abs(x - 2000) < 105 && y > 300 && y < 1000) continue; // keep runway clear
+      trees.push({ x, y, s: 0.65 + rnd() * 1.05, seed: rnd() });
+    }
+    // poplar avenues along the river banks
+    for (let y = 420; y < 3850; y += 95) {
+      for (const side of [-1, 1]) {
+        if (rnd() < 0.3) continue;
+        trees.push({ x: riverX(y) + side * (96 + rnd() * 26), y: y + rnd() * 40,
+          s: 0.9 + rnd() * 0.5, seed: 0.72 + rnd() * 0.12 }); // poplar band
+      }
     }
     const clouds = [];
-    for (let i = 0; i < 26; i++) clouds.push({ x: rnd() * 4000, y: rnd() * 4000, alt: 260 + rnd() * 160, s: 60 + rnd() * 90 });
+    for (let i = 0; i < 30; i++) clouds.push({ x: rnd() * 4000, y: rnd() * 4000, alt: 250 + rnd() * 170, s: 55 + rnd() * 95 });
     return { houses, trees, clouds };
   }
 
