@@ -1,4 +1,4 @@
-# DAWNLIGHT COURIER — thread the sky-rings, every ring wakes a village
+# DAWNLIGHT COURIER — thread 116 sky-rings over 8 waking villages: 24 sorties, mail drops, graded landings, 18 upgrades
 
 [![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/iqbalrebel27/dawnlight-courier-24/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard)
@@ -14,7 +14,7 @@ the DAWN meter** — the whole valley visibly wakes as you fly.
 - **8 named villages** — Emberford, Ternwick, Millow, Saffronby,
   Larkspur, Bellmarsh, Quillhaven, Dawnspire — each with a clock tower,
   lamplit windows and terracotta roofs along a bending river.
-- **24 sorties** (8 villages × 3 mission types): **Ring Run** (thread
+- **116 sky-rings** across **24 sorties** (8 villages × 3 mission types): **Ring Run** (thread
   the full hoop course), **Mail Drop** (parachute the sack onto the
   beacon, then land), **Dawn Landing** (three rings, then a graded
   touchdown). Sorties unlock in order; progress persists in
@@ -50,10 +50,13 @@ steep or off the strip ends the sortie in the terraces.
 The HUD always shows altitude, speed, heading, the active ring with
 distance and an edge arrow when it is behind you, the DAWN meter,
 fuel, hull and a parchment valley chart. The valley itself is layered
-for depth: fogged snow ridges, textured terrace plots with crop rows
-and hedgerows, a ribbon river with poplar avenues, dirt roads between
-the villages, cloud shadows sliding over the fields, and a home strip
-with approach lights, PAPI glide lights and a hangar. Press **B** for
+for depth: an offset chase camera flies the biplane on a diagonal
+into each ring while rotated terrace plots, a ribbon river and the
+villages converge past it; fogged snow ridges, crop rows and
+hedgerows, poplar avenues, dirt roads, cloud shadows, a golden
+course ribbon with a light beam from the active ring to the waking
+village, and a home strip with threshold keys, a painted 24,
+touchdown bars, approach lights, PAPI glide lights and a hangar. Press **B** for
 the full-screen mission board — valley chart, all 24 sorties and the
 18 upgrade cards. Sound is synthesized WebAudio — engine hum, ring
 chimes, mail whistle, landing thud. No audio files, no network: open

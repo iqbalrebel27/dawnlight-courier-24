@@ -35,6 +35,8 @@ function jpegSize(buf) {
 check('8 villages', world.counts.villages === 8, `${world.counts.villages}`);
 check('24 sorties (8x3)', world.counts.sorties === 24, `${world.counts.sorties}`);
 check('18 upgrades (6x3)', world.counts.upgrades === 18, `${world.counts.upgrades}`);
+check('116 sky-rings across all sorties', world.SORTIES.reduce((a, s) => a + s.ringCount, 0) === 116,
+  `${world.SORTIES.reduce((a, s) => a + s.ringCount, 0)}`);
 check('every sortie has a ring course', world.SORTIES.every((s) => world.ringCourse(s).length === s.ringCount));
 
 // 2. Physics: throttle raises speed.

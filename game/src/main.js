@@ -293,14 +293,16 @@
   // ---- deterministic screenshot staging (?shot=1..4), real renders ----
   function stageShot(n) {
     const now = 12.5;
-    if (n === 1) { // cover: threading the active ring over a waking village
-      startSortie(6, now); // Millow Ring Run
-      const ring = state.rings[2];
-      state.rings[0].lit = state.rings[1].lit = true;
-      state.activeRing = 2; state.score = 740; state.combo = 3; state.comboTimer = 8;
-      state.dawn = 0.72; state.lit = [true, true, true, false, false, false, false, false];
-      Object.assign(state.plane, { x: ring.x - 8, y: ring.y - 112, alt: ring.alt + 3,
-        heading: 0.05, speed: 44, throttle: 0.78, bank: -0.36, pitch: 0.04, fuel: 82, damage: 6 });
+    if (n === 1) { // cover: nose into the giant active ring, the
+      // course ribbon and two smaller rings receding past it, river
+      // converging below, Ternwick lit under the beam
+      startSortie(9, now); // Saffronby Ring Run
+      const ring = state.rings[1];
+      state.rings[0].lit = true;
+      state.activeRing = 1; state.score = 740; state.combo = 3; state.comboTimer = 8;
+      state.dawn = 0.72; state.lit = [true, true, false, false, false, false, false, false];
+      Object.assign(state.plane, { x: ring.x - 62, y: ring.y - 110, alt: ring.alt + 6,
+        heading: 0.51, speed: 44, throttle: 0.78, bank: 0.22, pitch: 0.04, fuel: 82, damage: 6 });
       state.timer = 47; state.timerText = '0:47';
       say('Ring! +300 · combo ×3', now, 99);
       updateObjective();
@@ -311,8 +313,8 @@
       state.score = 420; state.combo = 2; state.dawn = 0.58;
       state.lit = [true, false, false, false, false, false, false, false];
       state.camera = 'cockpit';
-      Object.assign(state.plane, { x: ring.x - 4, y: ring.y - 232, alt: ring.alt + 5,
-        heading: 0.03, speed: 41, throttle: 0.7, bank: 0.14, pitch: 0.02, fuel: 74, damage: 4 });
+      Object.assign(state.plane, { x: ring.x + 118, y: ring.y - 128, alt: ring.alt + 5,
+        heading: -0.745, speed: 41, throttle: 0.7, bank: 0.14, pitch: 0.02, fuel: 74, damage: 4 });
       state.timer = 63; state.timerText = '1:03'; state.message = '';
       updateObjective();
     } else if (n === 3) { // landing approach: big runway, glide path
@@ -321,12 +323,12 @@
       state.activeRing = state.rings.length;
       state.score = 1180; state.combo = 4; state.dawn = 0.9;
       state.lit = [true, true, true, true, false, false, false, false];
-      // Low and close, turning onto final: the strip runs big and
-      // diagonal down the right of frame, clear of the wing (near
-      // threshold ~118px wide at the right edge, far end above the
-      // wing), Emberford lit off the left, hangar beside the strip.
-      Object.assign(state.plane, { x: 1740, y: 165, alt: 34, heading: 0.22,
-        speed: 29, throttle: 0.34, bank: 0.10, pitch: -0.07, fuel: 46, damage: 8 });
+      // On final, low and close: the strip fills the centre-front
+      // as a big perspective trapezoid (threshold keys, painted 24,
+      // touchdown bars, PAPI, approach lights), plane raked across
+      // the lower-left, hangar and Emberford flanking the strip.
+      Object.assign(state.plane, { x: 1986, y: 262, alt: 27, heading: 0.03,
+        speed: 29, throttle: 0.34, bank: 0.08, pitch: -0.07, fuel: 46, damage: 8 });
       state.timer = 96; state.timerText = '1:36';
       say('Glide slope good — flare gently', now, 99);
       updateObjective();
